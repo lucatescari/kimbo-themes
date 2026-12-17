@@ -1,6 +1,7 @@
 // Generates index.json at the repo root by scanning themes/*.json.
-// Validates every theme has name, type (dark|light), author, version, and the
-// four color keys used for the swatch preview.
+// Validates every theme against the token format (theme-tokens.json): name,
+// base (dark|light), author, version and a tokens object whose keys all exist
+// in the contract and whose values are #RRGGBB or #RRGGBBAA.
 //
 // Usage:
 //   node scripts/build-index.mjs [repoRoot]        -> writes index.json to <repoRoot>
@@ -10,38 +11,28 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Required colours come from theme-contract.json, which is authored in
-// kimbo-terminal and synced here by scripts/sync-contract.mjs. Keeping this
-// list in the contract means the app, this validator and the theme creator
-// site cannot drift apart about what a theme must contain.
-let _required = null;
-export function requiredColors() {
-  if (_required === null) {
+// The token list comes from theme-tokens.json, which is authored in
+// kimbo-terminal and synced here by scripts/sync-contract.mjs. Reading it
+// instead of hardcoding keys means the app, this validator and the README
+// cannot drift apart about which tokens exist.
+let _tokenKeys = null;
+export function contractTokenKeys() {
+  if (_tokenKeys === null) {
     const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
     const contract = JSON.parse(
-      readFileSync(join(repoRoot, "theme-contract.json"), "utf8"),
+      readFileSync(join(repoRoot, "theme-tokens.json"), "utf8"),
     );
-    _required = contract.keys.filter((k) => k.required).map((k) => k.key);
+    _tokenKeys = contract.tokens.map((t) => t.key);
   }
-  return _required;
+  return _tokenKeys;
 }
 
-let _defaults = null;
+// The app derives every token a theme leaves out, so it needs none. This repo
+// asks for the two everything else is derived from, so a gallery card always
+// shows the theme's own ground and text colour.
+export const REQUIRED_TOKENS = ["bg", "fg"];
 
-/** Contract defaults by key. The resolver in kimbo-terminal fills an omitted
- *  key with its contract default, so anything derived here for a theme that
- *  did not declare a key must use the same value — otherwise a card advertises
- *  a colour the installed theme does not paint. */
-export function contractDefault(key) {
-  if (_defaults === null) {
-    const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-    const contract = JSON.parse(
-      readFileSync(join(repoRoot, "theme-contract.json"), "utf8"),
-    );
-    _defaults = Object.fromEntries(contract.keys.map((k) => [k.key, k.default]));
-  }
-  return _defaults[key];
-}
+const HEX_RE = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
 
 const RAW_URL_BASE =
   "https://raw.githubusercontent.com/lucatescari/kimbo-themes/main/themes";
@@ -53,11 +44,20 @@ const RAW_URL_BASE =
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
 
 function validateTheme(slug, theme) {
+  if (theme === null || typeof theme !== "object" || Array.isArray(theme)) {
+    throw new Error(`${slug}: theme file must be a JSON object`);
+  }
+  if ("colors" in theme) {
+    throw new Error(
+      `${slug}: uses the old 'colors' format, which this repo no longer accepts. ` +
+        `Use 'base' and a 'tokens' object instead (see README, "Coming from the old format").`,
+    );
+  }
   if (typeof theme.name !== "string" || theme.name.length === 0) {
     throw new Error(`${slug}: missing or empty string field 'name'`);
   }
-  if (theme.type !== "dark" && theme.type !== "light") {
-    throw new Error(`${slug}: field 'type' must be "dark" or "light" (got ${JSON.stringify(theme.type)})`);
+  if (theme.base !== "dark" && theme.base !== "light") {
+    throw new Error(`${slug}: field 'base' must be "dark" or "light" (got ${JSON.stringify(theme.base)})`);
   }
   if (typeof theme.author !== "string" || theme.author.length === 0) {
     throw new Error(`${slug}: missing or empty string field 'author' (GitHub username)`);
@@ -71,12 +71,26 @@ function validateTheme(slug, theme) {
   if (typeof theme.version !== "string" || theme.version.length === 0) {
     throw new Error(`${slug}: missing or empty string field 'version'`);
   }
-  if (!theme.colors || typeof theme.colors !== "object") {
-    throw new Error(`${slug}: missing 'colors' object`);
+  const tokens = theme.tokens;
+  if (tokens === null || typeof tokens !== "object" || Array.isArray(tokens)) {
+    throw new Error(`${slug}: missing 'tokens' object`);
   }
-  for (const key of requiredColors()) {
-    if (typeof theme.colors[key] !== "string") {
-      throw new Error(`${slug}: missing required color key '${key}'`);
+  // Unknown keys fail here, although the app only warns about them, so a
+  // typo is caught at review instead of shipping a colour nobody sees.
+  const known = new Set(contractTokenKeys());
+  for (const [key, value] of Object.entries(tokens)) {
+    if (!known.has(key)) {
+      throw new Error(`${slug}: unknown token '${key}' (not in theme-tokens.json)`);
+    }
+    if (typeof value !== "string" || !HEX_RE.test(value)) {
+      throw new Error(
+        `${slug}: token '${key}' must be #RRGGBB or #RRGGBBAA (got ${JSON.stringify(value)})`,
+      );
+    }
+  }
+  for (const key of REQUIRED_TOKENS) {
+    if (!(key in tokens)) {
+      throw new Error(`${slug}: missing required token '${key}'`);
     }
   }
 }
@@ -95,20 +109,22 @@ export function buildIndex(repoRoot) {
       throw new Error(`${slug}: invalid JSON (${e.message})`);
     }
     validateTheme(slug, theme);
+    const t = theme.tokens;
     themes.push({
       slug,
       name: theme.name,
-      type: theme.type,
+      // The app's index reader expects `type`; it carries the theme's base.
+      type: theme.base,
       author: theme.author,
       version: theme.version,
       swatches: {
-        background: theme.colors["terminal.background"],
-        foreground: theme.colors["terminal.foreground"],
-        // The app's chrome accent and settings cards follow
-        // panel.activeBorder; a theme that declares none resolves to the
-        // contract default, exactly as kimbo-config's resolver does.
-        accent: theme.colors["panel.activeBorder"] ?? contractDefault("panel.activeBorder"),
-        cursor: theme.colors["terminal.cursor"],
+        background: t.bg,
+        foreground: t.fg,
+        // The app's accent and cursor both derive from fg when a theme
+        // leaves them out (see `derive` in theme-tokens.json), so the card
+        // shows exactly what the installed theme paints.
+        accent: t.accent ?? t.fg,
+        cursor: t.cursor ?? t.fg,
       },
       download_url: `${RAW_URL_BASE}/${slug}.json`,
     });
