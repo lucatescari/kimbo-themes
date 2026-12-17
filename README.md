@@ -10,6 +10,8 @@ Open Kimbo and go to **Settings** (Cmd+,) > **Appearance**. Your installed theme
 
 ## Creating a theme
 
+**With a coding agent:** clone or fork this repo, open it in Claude Code, Codex, Cursor or any agent that reads `AGENTS.md`, and ask for a theme, for example "make a dark theme from these colours" or "port my Ghostty theme". [AGENTS.md](AGENTS.md) tells the agent the format, which tokens to set and how to check the result. The rest of this section is the same information for doing it by hand.
+
 A theme is a JSON file with five top-level fields: `name`, `base`, `author`, `version` and `tokens`. The `tokens` object maps token names to colours.
 
 You only need to set the tokens you care about. Kimbo works out every token you leave out from the ones you set (the hover colour from your background, secondary text from your text colour, and so on), so a short theme still looks complete. Set a token when the derived colour is not the one you want.
