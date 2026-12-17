@@ -2,11 +2,11 @@
 
 Community colour themes for [Kimbo](https://github.com/lucatescari/kimbo-terminal).
 
-Kimbo ships with two built-in themes, Kimbo Dark and Kimbo Light. Every theme in this repo is an extra community theme you can install from the app.
+Kimbo ships with four built-in themes: Kimbo Dark, Kimbo Light, Kimbo Classic Dark and Kimbo Classic Light. Every theme in this repo is an extra community theme you can install from the app.
 
 ## Installing themes
 
-Open Kimbo and go to **Settings** (Cmd+,) > **Appearance**. Your installed themes are listed at the top, and the rest are in the **Community gallery**: click a card to install it. Installed themes are saved to `~/Library/Application Support/kimbo/themes/`.
+Open Kimbo and go to **Settings** (Cmd+,) > **Appearance**. The built-in themes and the ones you installed are listed under **Theme**: click a card to use it. The rest are in the **Community gallery**: click **Install** on a card to install and use it. Installed themes are saved to `~/Library/Application Support/kimbo/themes/`.
 
 ## Creating a theme
 
@@ -63,7 +63,7 @@ Validation in this repo is stricter than the app in one more way: a token name t
 
 ### What your card shows
 
-The gallery card shows four swatches: `bg`, `fg`, `accent` and `cursor`. When you leave out `accent` or `cursor`, the card shows `fg` instead, which is also what Kimbo paints. Set `accent` to give your theme a signature colour: it is the main fill colour in Kimbo's interface, and the focused pane outline follows it.
+The gallery card shows a small terminal preview drawn from four of your colours: `bg` as the ground, `fg` for the text, `accent` for the sample path and `cursor` for the cursor. The other sample text is `fg`, slightly dimmed. When you leave out `accent` or `cursor`, the card uses `fg` instead, which is also what Kimbo paints. Set `accent` to give your theme a signature colour: it is the main fill colour in Kimbo's interface, and the focused pane outline follows it.
 
 ### Tokens
 
@@ -214,7 +214,7 @@ In Kimbo, go to Settings > Appearance > **Import from file** and pick your JSON.
 cp themes/your-theme.json ~/Library/Application\ Support/kimbo/themes/
 ```
 
-Then open Settings > Appearance and select it.
+Then restart Kimbo, open Settings > Appearance and select it. Import from file needs no restart.
 
 ## For maintainers
 
