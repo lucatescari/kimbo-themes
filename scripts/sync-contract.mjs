@@ -1,4 +1,5 @@
-// Copies theme-contract.json from a local kimbo-terminal checkout.
+// Copies theme-tokens.json, the token contract, from a local kimbo-terminal
+// checkout.
 //
 // The contract is authored in kimbo-terminal, where the tests that keep it
 // honest live. This repo holds a copy so CI can validate without a cross-repo
@@ -16,7 +17,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source =
   process.env.KIMBO_TERMINAL_PATH ??
   resolve(repoRoot, "..", "kimbo-terminal");
-const src = join(source, "theme-contract.json");
+const src = join(source, "theme-tokens.json");
 
 if (!existsSync(src)) {
   console.error(`Contract not found at ${src}`);
@@ -26,5 +27,5 @@ if (!existsSync(src)) {
 
 const raw = readFileSync(src, "utf8");
 JSON.parse(raw); // fail here rather than shipping malformed JSON
-writeFileSync(join(repoRoot, "theme-contract.json"), raw);
-console.log(`Synced theme-contract.json from ${src}`);
+writeFileSync(join(repoRoot, "theme-tokens.json"), raw);
+console.log(`Synced theme-tokens.json from ${src}`);

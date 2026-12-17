@@ -1,10 +1,10 @@
 name: Build index.json
 
-# No path filter. This job validates themes, the README key table and the
-# contract-driven required-colour list, so the set of files it guards is
+# No path filter. This job validates themes, the README token table and the
+# token contract (theme-tokens.json), so the set of files it guards is
 # effectively the whole repo - and the filter it replaced listed only
 # themes/** and build-index.mjs. A PR from sync-contract.mjs touches
-# theme-contract.json and README.md and nothing else, which is precisely the
+# theme-tokens.json and README.md and nothing else, which is precisely the
 # PR the staleness check exists for, and it triggered no CI at all. The
 # staleness then survived until some unrelated theme submission arrived and
 # that contributor's PR went red for a change they did not make. A filter
@@ -32,11 +32,11 @@ jobs:
           node-version: "20"
       - name: Run tests
         run: node scripts/build-index.test.mjs
-      - name: README key table is up to date
+      - name: README token table is up to date
         run: |
           node scripts/gen-readme-table.mjs
           if ! git diff --quiet README.md; then
-            echo "README key table is stale. Run: node scripts/gen-readme-table.mjs"
+            echo "README token table is stale. Run: node scripts/gen-readme-table.mjs"
             git diff README.md
             exit 1
           fi

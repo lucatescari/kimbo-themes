@@ -1,145 +1,221 @@
 # Kimbo Themes
 
-Community color themes for [Kimbo Terminal](https://github.com/lucatescari/kimbo-terminal).
+Community colour themes for [Kimbo](https://github.com/lucatescari/kimbo-terminal).
 
-Kimbo ships with two built-in themes (`Kimbo Dark` and `Kimbo Light`). Everything in this repo is an additional community theme you can install from the app.
+Kimbo ships with two built-in themes, Kimbo Dark and Kimbo Light. Every theme in this repo is an extra community theme you can install from the app.
 
-## Installing Themes
+## Installing themes
 
-Open Kimbo Terminal, go to **Settings** (Cmd+,) > **Appearance**. Installed themes appear in the **Theme** section; the rest are in the **Community gallery** (click to install). Themes are saved to `~/Library/Application Support/kimbo/themes/`.
+Open Kimbo and go to **Settings** (Cmd+,) > **Appearance**. Your installed themes are listed at the top, and the rest are in the **Community gallery**: click a card to install it. Installed themes are saved to `~/Library/Application Support/kimbo/themes/`.
 
-## Creating a Theme
+## Creating a theme
 
-Themes are JSON files with five required top-level fields: `name`, `type`, `author`, `version`, `colors`. The `colors` map uses VS Code's color theme schema.
+A theme is a JSON file with five top-level fields: `name`, `base`, `author`, `version` and `tokens`. The `tokens` object maps token names to colours.
 
-### Schema
+You only need to set the tokens you care about. Kimbo works out every token you leave out from the ones you set (the hover colour from your background, secondary text from your text colour, and so on), so a short theme still looks complete. Set a token when the derived colour is not the one you want.
+
+### Example
 
 ```json
 {
   "name": "Your Theme Name",
-  "type": "dark",
+  "base": "dark",
   "author": "your-github-username",
   "version": "1.0.0",
-  "colors": {
-    "terminal.background": "#1a1a1a",
-    "terminal.foreground": "#d4d4d4",
-    "terminal.cursor": "#e0e0e0",
-    "terminal.selectionBackground": "#404040",
-
-    "terminal.ansiBlack": "#3b3b3b",
-    "terminal.ansiRed": "#f44747",
-    "terminal.ansiGreen": "#6a9955",
-    "terminal.ansiYellow": "#d7ba7d",
-    "terminal.ansiBlue": "#569cd6",
-    "terminal.ansiMagenta": "#c586c0",
-    "terminal.ansiCyan": "#4ec9b0",
-    "terminal.ansiWhite": "#d4d4d4",
-
-    "terminal.ansiBrightBlack": "#808080",
-    "terminal.ansiBrightRed": "#f44747",
-    "terminal.ansiBrightGreen": "#6a9955",
-    "terminal.ansiBrightYellow": "#d7ba7d",
-    "terminal.ansiBrightBlue": "#569cd6",
-    "terminal.ansiBrightMagenta": "#c586c0",
-    "terminal.ansiBrightCyan": "#4ec9b0",
-    "terminal.ansiBrightWhite": "#e0e0e0",
-
-    "tab.activeBackground": "#1a1a1a",
-    "tab.inactiveBackground": "#141414",
-    "tab.activeForeground": "#d4d4d4",
-    "tab.inactiveForeground": "#6e6e6e",
-
-    "titleBar.background": "#141414",
-    "panel.border": "#2e2e2e",
-    "panel.activeBorder": "#569cd6"
+  "tokens": {
+    "bg": "#282a36",
+    "chrome": "#21222c",
+    "fg": "#f8f8f2",
+    "accent": "#bd93f9",
+    "cursor": "#f8f8f2",
+    "selection": "#44475a",
+    "border": "#44475a",
+    "black": "#21222c",
+    "red": "#ff5555",
+    "green": "#50fa7b",
+    "yellow": "#f1fa8c",
+    "blue": "#bd93f9",
+    "magenta": "#ff79c6",
+    "cyan": "#8be9fd",
+    "white": "#f8f8f2",
+    "bright-black": "#6272a4"
   }
 }
 ```
 
-### Required fields
+The tokens left out here, such as the other bright ANSI colours, are derived from the ones that are set.
+
+### Fields
 
 | Field | Notes |
 |-------|-------|
 | `name` | Display name, any string. |
-| `type` | `"dark"` or `"light"`. Controls how the card previews. |
-| `author` | Your GitHub username (no `@`, no URL). Rendered as `@username` linked to your GitHub profile. |
-| `version` | Free-form; semver recommended. Displayed next to author on the card. |
-| `colors` | Color map. Four keys are **required**: `terminal.background`, `terminal.foreground`, `terminal.ansiBlue`, `terminal.cursor`. Omitting any of these fails validation. |
+| `base` | `"dark"` or `"light"`. Kimbo derives the tokens you leave out for this kind of theme. |
+| `author` | Your GitHub username (no `@`, no URL). Shown as `@username`, linked to your GitHub profile. |
+| `version` | Free-form; semver recommended. Shown next to the author on the card. |
+| `tokens` | Token name to colour. Every value is `#RRGGBB`, or `#RRGGBBAA` with an alpha channel. |
 
-### Colour keys
+### Required tokens
+
+The app itself needs no token at all, but this repo asks for two: **`bg`** (the terminal and window background) and **`fg`** (text and icons). Everything else is derived from them, and they are what your gallery card shows. Every other token is optional.
+
+Validation in this repo is stricter than the app in one more way: a token name that is not in the table below fails the check, so a typo is caught in review instead of shipping a colour nobody sees.
+
+### What your card shows
+
+The gallery card shows four swatches: `bg`, `fg`, `accent` and `cursor`. When you leave out `accent` or `cursor`, the card shows `fg` instead, which is also what Kimbo paints. Set `accent` to give your theme a signature colour: it is the main fill colour in Kimbo's interface, and the focused pane outline follows it.
+
+### Tokens
+
+The Kimbo Dark and Kimbo Light columns show the built-in themes' values. The old key column is the matching key in the old format.
 
 <!-- BEGIN GENERATED KEYS -->
 
+#### Surfaces
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `bg` | Terminal and window ground | `#121212` | `#FCFCFC` | `terminal.background` | yes |
+| `chrome` | Title, tab and status bars | `#161616` | `#F6F6F5` | `titleBar.background` | no |
+| `surface` | Dialogs, palette, find bar | `#1A1A1A` | `#FFFFFF` |  | no |
+| `raised` | Fields, key caps, code | `#222222` | `#F1F1F0` |  | no |
+| `hover` | Hover, selected row, active tab | `#262626` | `#EDEDEB` |  | no |
+| `active` | Pressed, track, toggle off | `#2E2E2E` | `#E5E5E3` |  | no |
+| `tab` | Active tab fill | `#262626` | `#EDEDEB` | `tab.activeBackground` | no |
+
+#### Lines
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `line` | Hairline dividers | `#FFFFFF12` | `#00000012` |  | no |
+| `line-strong` | Control and dialog edges | `#FFFFFF21` | `#00000021` |  | no |
+| `border` | Chrome hairlines, pane dividers and the active tab outline | `#FFFFFF12` | `#00000012` | `panel.border` | no |
+
+#### Text
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `fg` | Text and icons | `#F4F4F4` | `#0A0A0A` | `terminal.foreground` | yes |
+| `fg-2` | Secondary text | `#A8A8A8` | `#525252` |  | no |
+| `fg-3` | Labels, meta, placeholders | `#8A8A8A` | `#6B6B6B` |  | no |
+| `tab-fg` | Active tab name | `#F4F4F4` | `#0A0A0A` | `tab.activeForeground` | no |
+| `tab-fg-2` | Other tab names | `#A8A8A8` | `#525252` | `tab.inactiveForeground` | no |
+
+#### Accent
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `accent` | Primary fill (same as ink) | `#F4F4F4` | `#0A0A0A` | `panel.activeBorder` | no |
+| `on-accent` | Text on accent | `#121212` | `#FFFFFF` |  | no |
+
+#### Find
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `match` | Find matches | `#FFFFFF24` | `#00000017` |  | no |
+| `match-current` | Current match (inverted) | `#F4F4F4` | `#0A0A0A` |  | no |
+| `on-match-current` | Text on the current match | `#121212` | `#FFFFFF` |  | no |
+
+#### Overlays
+
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `scrim` | Behind dialogs, 6 px blur | `#00000080` | `#00000029` |  | no |
+| `shadow` | Colour of the floating-layer shadow | `#0000008C` | `#0000001F` |  | no |
+
 #### Terminal
 
-| Key | Default | Required |
-|---|---|---|
-| `terminal.background` | `#000000` | yes |
-| `terminal.foreground` | `#ffffff` | yes |
-| `terminal.cursor` | `#ffffff` | yes |
-| `terminal.selectionBackground` | `#444444` | no |
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `cursor` | Block cursor fill (text under it uses bg) | `#F4F4F4` | `#0A0A0A` | `terminal.cursor` | no |
+| `selection` | Terminal selection, drawn over the cell | `#F4F4F433` | `#0A0A0A1F` | `terminal.selectionBackground` | no |
 
 #### ANSI colours
 
-| Key | Default | Required |
-|---|---|---|
-| `terminal.ansiBlack` | `#000000` | no |
-| `terminal.ansiRed` | `#cc0000` | no |
-| `terminal.ansiGreen` | `#00cc00` | no |
-| `terminal.ansiYellow` | `#cccc00` | no |
-| `terminal.ansiBlue` | `#0000cc` | yes |
-| `terminal.ansiMagenta` | `#cc00cc` | no |
-| `terminal.ansiCyan` | `#00cccc` | no |
-| `terminal.ansiWhite` | `#cccccc` | no |
-| `terminal.ansiBrightBlack` | `#555555` | no |
-| `terminal.ansiBrightRed` | `#ff0000` | no |
-| `terminal.ansiBrightGreen` | `#00ff00` | no |
-| `terminal.ansiBrightYellow` | `#ffff00` | no |
-| `terminal.ansiBrightBlue` | `#0000ff` | no |
-| `terminal.ansiBrightMagenta` | `#ff00ff` | no |
-| `terminal.ansiBrightCyan` | `#00ffff` | no |
-| `terminal.ansiBrightWhite` | `#ffffff` | no |
-
-#### Window chrome
-
-| Key | Default | Required |
-|---|---|---|
-| `tab.activeBackground` | `#333333` | no |
-| `tab.inactiveBackground` | `#1a1a1a` | no |
-| `tab.activeForeground` | `#ffffff` | no |
-| `tab.inactiveForeground` | `#888888` | no |
-| `titleBar.background` | `#1a1a1a` | no |
-| `panel.border` | `#333333` | no |
-| `panel.activeBorder` | `#0066ff` | no |
+| Token | What it colours | Kimbo Dark | Kimbo Light | Old key | Required |
+|---|---|---|---|---|---|
+| `black` | ANSI 0 | `#2E2E2E` | `#525252` | `terminal.ansiBlack` | no |
+| `red` | ANSI red, errors | `#E38C82` | `#B1433A` | `terminal.ansiRed` | no |
+| `green` | ANSI green, success | `#A2CC9F` | `#3B7A3E` | `terminal.ansiGreen` | no |
+| `yellow` | ANSI yellow, hashes | `#DCC793` | `#83661A` | `terminal.ansiYellow` | no |
+| `blue` | ANSI blue, folders | `#A3B8D6` | `#3A5E91` | `terminal.ansiBlue` | no |
+| `magenta` | ANSI magenta | `#C7AAD3` | `#7A4A8C` | `terminal.ansiMagenta` | no |
+| `cyan` | ANSI cyan, HEAD | `#98C8C5` | `#2B716F` | `terminal.ansiCyan` | no |
+| `white` | ANSI 7 | `#A8A8A8` | `#AAAAAA` | `terminal.ansiWhite` | no |
+| `bright-black` | ANSI 8 | `#8A8A8A` | `#6B6B6B` | `terminal.ansiBrightBlack` | no |
+| `bright-red` | ANSI 9 | `#E38C82` | `#B1433A` | `terminal.ansiBrightRed` | no |
+| `bright-green` | ANSI 10 | `#A2CC9F` | `#3B7A3E` | `terminal.ansiBrightGreen` | no |
+| `bright-yellow` | ANSI 11 | `#DCC793` | `#83661A` | `terminal.ansiBrightYellow` | no |
+| `bright-blue` | ANSI 12 | `#A3B8D6` | `#3A5E91` | `terminal.ansiBrightBlue` | no |
+| `bright-magenta` | ANSI 13 | `#C7AAD3` | `#7A4A8C` | `terminal.ansiBrightMagenta` | no |
+| `bright-cyan` | ANSI 14 | `#98C8C5` | `#2B716F` | `terminal.ansiBrightCyan` | no |
+| `bright-white` | ANSI 15 | `#F4F4F4` | `#C4C4C4` | `terminal.ansiBrightWhite` | no |
 <!-- END GENERATED KEYS -->
 
-Two notes on the optional keys above, because they matter more than "optional"
-suggests:
+## Coming from the old format
 
-- **`panel.activeBorder` is the accent your card shows** — in the gallery and in
-  the app's theme picker. Treat it as your theme's signature colour. It used to
-  be `terminal.ansiBlue`: that key is still required, but it no longer feeds the
-  preview, so tuning ansiBlue to get the card you want tunes the wrong key. Omit
-  `panel.activeBorder` and your card shows the generic `#0066ff` default rather
-  than a colour of yours.
-- **The window-chrome keys are really painted now** (`titleBar.background`,
-  `tab.activeBackground`, `tab.inactiveBackground`, `tab.activeForeground`).
-  Their defaults are dark whatever your `type` says, so a **light** theme that
-  omits them gets dark chrome over a light terminal. Set them explicitly.
+Themes used to have a `type` field and a `colors` object with VS Code style keys such as `terminal.background`. Kimbo still reads old theme files you already have installed, but this repo only accepts the new format.
 
-### How to contribute
+To convert a theme:
+
+1. Rename `type` to `base`.
+2. Rename `colors` to `tokens`.
+3. Rename each key using the table below, and keep its value.
+4. Remove `tab.inactiveBackground`. Inactive tabs no longer have a fill, so it has no token.
+
+<!-- BEGIN GENERATED MAPPING -->
+
+| Old key | Token |
+|---|---|
+| `terminal.background` | `bg` |
+| `titleBar.background` | `chrome` |
+| `terminal.foreground` | `fg` |
+| `panel.activeBorder` | `accent` |
+| `terminal.cursor` | `cursor` |
+| `terminal.selectionBackground` | `selection` |
+| `tab.activeBackground` | `tab` |
+| `tab.activeForeground` | `tab-fg` |
+| `tab.inactiveForeground` | `tab-fg-2` |
+| `panel.border` | `border` |
+| `terminal.ansiBlack` | `black` |
+| `terminal.ansiRed` | `red` |
+| `terminal.ansiGreen` | `green` |
+| `terminal.ansiYellow` | `yellow` |
+| `terminal.ansiBlue` | `blue` |
+| `terminal.ansiMagenta` | `magenta` |
+| `terminal.ansiCyan` | `cyan` |
+| `terminal.ansiWhite` | `white` |
+| `terminal.ansiBrightBlack` | `bright-black` |
+| `terminal.ansiBrightRed` | `bright-red` |
+| `terminal.ansiBrightGreen` | `bright-green` |
+| `terminal.ansiBrightYellow` | `bright-yellow` |
+| `terminal.ansiBrightBlue` | `bright-blue` |
+| `terminal.ansiBrightMagenta` | `bright-magenta` |
+| `terminal.ansiBrightCyan` | `bright-cyan` |
+| `terminal.ansiBrightWhite` | `bright-white` |
+| `tab.inactiveBackground` | none, leave it out |
+<!-- END GENERATED MAPPING -->
+
+The new format has tokens that had no old key, such as `surface`, `fg-2` and `match`. You can leave them out, or set them to fine-tune the result.
+
+## Submitting a theme
 
 1. Fork this repo.
-2. Add `themes/<your-theme-slug>.json` (lowercase, hyphens — becomes the theme slug used by the app).
-3. Open a pull request. CI validates every theme and fails if anything is missing or malformed.
-4. On merge to `main`, `index.json` is regenerated automatically by the workflow — do not hand-edit it.
+2. Add `themes/<your-theme-slug>.json`. Use lowercase letters and hyphens; the file name becomes the theme's slug in the app.
+3. Check it locally with `node scripts/build-index.mjs`. It prints an error naming the file and the problem, or writes `index.json` when every theme is valid. Do not commit that `index.json`.
+4. Open a pull request. CI validates every theme and fails if anything is missing or malformed.
+5. When the pull request is merged, the workflow regenerates `index.json` on `main`. Do not edit it by hand.
 
-### Test locally
+### Try it in Kimbo first
 
-In Kimbo: Settings > Appearance > **Import from file**, then pick your JSON. Or copy it in by hand:
+In Kimbo, go to Settings > Appearance > **Import from file** and pick your JSON. Or copy it in by hand:
 
 ```bash
 cp themes/your-theme.json ~/Library/Application\ Support/kimbo/themes/
 ```
 
 Then open Settings > Appearance and select it.
+
+## For maintainers
+
+`theme-tokens.json` is the token contract. It is authored in [kimbo-terminal](https://github.com/lucatescari/kimbo-terminal) and copied here with `node scripts/sync-contract.mjs` (set `KIMBO_TERMINAL_PATH` if the checkout is not next to this one). After syncing, run `node scripts/gen-readme-table.mjs` to regenerate the tables above, and commit both files.
